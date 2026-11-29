@@ -1,42 +1,44 @@
 import axios from "axios";
 import cookie from "js-cookie";
 
+// npm start usa o backend local (http://localhost:5000); o build de produção
+// (npm run deploy) pega a URL do Render no .env.production.
 const Api = axios.create({
-  baseURL: "https://financias-back-end.onrender.com"
+  baseURL: process.env.REACT_APP_API_URL || "http://localhost:5000"
 });
 
-// const Api = axios.create({
-//   baseURL: "http://localhost:5000"
-// }); 
-
-function setTokenAxios() {
+// Lê o token a cada requisição: assim ele vale logo após o login
+// e deixa de ser enviado assim que o cookie é removido no "Sair".
+Api.interceptors.request.use((config) => {
   const token = cookie.get("token");
   if (token) {
-    Api.defaults.headers.common["token"] = token;
+    config.headers.token = token;
   }
-}
+  return config;
+});
 
 Api.interceptors.response.use(
   (response) => {
     return response;
   },
   (error) => {
+    const status = error.response?.status;
 
-    if (error.response && error.response.status === 401) {
+    // O backend responde 402 para token ausente, inválido ou expirado
+    if (status === 401 || status === 402) {
       cookie.remove('token');
-      
-      delete Api.defaults.headers['token'];
 
-      window.location.href = '/login'; 
-      
+      // HashRouter: "/login" puro sairia do app no GitHub Pages
+      if (!window.location.hash.startsWith('#/login')) {
+        window.location.hash = '#/login';
+      }
+
       console.error("Sessão expirada, redirecionando para o login.");
     }
-    
 
     return Promise.reject(error);
   }
 );
 export default {
-  setTokenAxios,
-  api: Api 
+  api: Api
 };

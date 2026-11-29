@@ -19,7 +19,7 @@ export default function FormNovoUsuario() {
       headers: { token }
     })
     .then(res => {
-      if (res.data.email !== "macielmauriciio@gmail.com") {
+      if (res.data.admin !== true) {
         setMensagem("Acesso negado. Somente administradores podem cadastrar usuários.");
         setTimeout(() => navigate("/"), 3000); 
       } else {

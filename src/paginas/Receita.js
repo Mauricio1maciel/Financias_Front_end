@@ -4,11 +4,10 @@ import dayjs from "dayjs";
 import 'dayjs/locale/pt-br';
 import utc from "dayjs/plugin/utc";
 import timezone from "dayjs/plugin/timezone";
-import * as XLSX from 'xlsx';
-import { saveAs } from 'file-saver';
 import Api from "../servico/Api";
 import cookie from "js-cookie";
 import Select from 'react-select';
+import { estilosSelect } from '../componentes/estilosSelect';
 
 // Configura o Dayjs
 dayjs.locale('pt-br');
@@ -131,7 +130,7 @@ export default function Receitas() {
         const valorA = a[configOrdenacao.chave] || '';
         const valorB = b[configOrdenacao.chave] || '';
         let comparacao = 0;
-        if (configOrdenacao.chave === 'value') {
+        if (configOrdenacao.chave === 'valor') {
             comparacao = Number(valorA) - Number(valorB);
         } else if (typeof valorA === 'string' && typeof valorB === 'string') {
             comparacao = valorA.localeCompare(valorB, 'pt-BR', { sensitivity: 'base' });
@@ -149,7 +148,7 @@ export default function Receitas() {
   const aReceberVencidas = dadosFiltradosBase.filter((d) => !d.paid && d.due_date_vencimento && dayjs(d.due_date_vencimento).tz(dayjs.tz.guess()).isBefore(dayjs().startOf('day')));
   const recebidas = dadosFiltradosBase.filter((d) => d.paid);
   const aReceber = dadosFiltradosBase.filter((d) => !d.paid);
-  const totalReceitasVisivel = dadosOrdenados.reduce((acc, curr) => acc + Number(curr.value), 0);
+  const totalReceitasVisivel = dadosOrdenados.reduce((acc, curr) => acc + Number(curr.valor), 0);
 
   const solicitarOrdenacao = (chave) => {
     let direcao = 'ascendente';
@@ -192,7 +191,7 @@ export default function Receitas() {
     <div className="container mt-4"> 
       <div className="d-flex justify-content-between align-items-center mb-4">
         <h2 className="mb-0">Resumo de Receitas</h2>
-        <div className="fw-bold fs-5 text-dark">{nome ? `Bem-vindo, ${nome}` : ""}</div>
+        <div className="fw-bold fs-5">{nome ? `Bem-vindo, ${nome}` : ""}</div>
       </div>
 
       <div className="card shadow-sm mb-4">
@@ -207,7 +206,7 @@ export default function Receitas() {
           </div>
           <div className="col-md-3">
             <label className="form-label fw-bold">Categoria</label>
-            <Select options={categorias} value={filtroCategoria} onChange={setFiltroCategoria} placeholder="Selecione ou digite..." isClearable isSearchable noOptionsMessage={() => "Nenhuma categoria encontrada"} />
+            <Select styles={estilosSelect} options={categorias} value={filtroCategoria} onChange={setFiltroCategoria} placeholder="Selecione ou digite..." isClearable isSearchable noOptionsMessage={() => "Nenhuma categoria encontrada"} />
           </div>
           <div className="col-md-2">
             <label className="form-label fw-bold">Mês</label>
@@ -228,30 +227,30 @@ export default function Receitas() {
 
 
         <div className="d-flex flex-wrap justify-content-between mb-4">
-          <div className="p-3 bg-light rounded shadow-sm me-2 mb-2 text-center flex-fill">
+          <div className="p-3 bg-body-tertiary rounded shadow-sm me-2 mb-2 text-center flex-fill">
             <strong>{dadosOrdenados.length}</strong><br />Visíveis<br />
             <span className="text-muted">{formatarValor(totalReceitasVisivel)}</span>
           </div>
-          <div className="p-3 bg-light rounded shadow-sm me-2 mb-2 text-center flex-fill text-warning">
+          <div className="p-3 bg-body-tertiary rounded shadow-sm me-2 mb-2 text-center flex-fill text-warning-emphasis">
             <strong>{aReceberVencidas.length}</strong><br />Previsão Vencida<br />
-            <span>{formatarValor(aReceberVencidas.reduce((acc, cur) => acc + Number(cur.value), 0))}</span>
+            <span>{formatarValor(aReceberVencidas.reduce((acc, cur) => acc + Number(cur.valor), 0))}</span>
           </div>
-          <div className="p-3 bg-light rounded shadow-sm me-2 mb-2 text-center flex-fill text-success">
+          <div className="p-3 bg-body-tertiary rounded shadow-sm me-2 mb-2 text-center flex-fill text-success">
             <strong>{recebidas.length}</strong><br />Recebida(s)<br />
-            <span>{formatarValor(recebidas.reduce((acc, cur) => acc + Number(cur.value), 0))}</span>
+            <span>{formatarValor(recebidas.reduce((acc, cur) => acc + Number(cur.valor), 0))}</span>
           </div>
-          <div className="p-3 bg-light rounded shadow-sm me-2 mb-2 text-center flex-fill">
+          <div className="p-3 bg-body-tertiary rounded shadow-sm me-2 mb-2 text-center flex-fill">
             <strong>{aReceber.length}</strong><br />A Receber<br />
-            <span>{formatarValor(aReceber.reduce((acc, cur) => acc + Number(cur.value), 0))}</span>
+            <span>{formatarValor(aReceber.reduce((acc, cur) => acc + Number(cur.valor), 0))}</span>
           </div>
         </div>
       <div className="table-responsive">
         <table className="table table-bordered table-hover align-middle">
-          <thead className="table-light">
+          <thead className="cabecalho-tabela">
             <tr>
               <th onClick={() => solicitarOrdenacao('paid')} style={{ cursor: 'pointer' }}>Recebido <IconeOrdenacao chaveColuna="paid" /></th>
               <th onClick={() => solicitarOrdenacao('group_name')} style={{ cursor: 'pointer' }}>Nome da Receita <IconeOrdenacao chaveColuna="group_name" /></th>
-              <th onClick={() => solicitarOrdenacao('value')} style={{ cursor: 'pointer' }}>Valor <IconeOrdenacao chaveColuna="value" /></th>
+              <th onClick={() => solicitarOrdenacao('valor')} style={{ cursor: 'pointer' }}>Valor <IconeOrdenacao chaveColuna="valor" /></th>
               <th onClick={() => solicitarOrdenacao('due_date_vencimento')} style={{ cursor: 'pointer' }}>Previsão/Recebimento <IconeOrdenacao chaveColuna="due_date_vencimento" /></th>
               <th></th>
             </tr>
@@ -263,7 +262,7 @@ export default function Receitas() {
                 <td className="text-center"><div className="form-check form-switch d-flex justify-content-center"><input className="form-check-input" type="checkbox" role="switch" id={`switch-receita-${mov.id}`} checked={mov.paid || false} disabled={loadingUpdate} onChange={() => toggleRecebido(mov.id, mov.paid)}/></div></td>
                 <td>{mov.group_name}</td>
                 <td className="fw-bold text-success">{formatarValor(mov.valor)}</td>
-                <td className={mov.paid ? "text-success" : (mov.due_date_vencimento && dayjs(mov.due_date_vencimento).tz(dayjs.tz.guess()).isBefore(dayjs().startOf('day'))) ? "text-danger" : "text-warning"}>
+                <td className={mov.paid ? "text-success" : (mov.due_date_vencimento && dayjs(mov.due_date_vencimento).tz(dayjs.tz.guess()).isBefore(dayjs().startOf('day'))) ? "text-danger" : "text-warning-emphasis"}>
                   {mov.paid ? (<>Recebido em <br/> <strong>{formatarData(mov.data_pagamento)}</strong></>) : mov.due_date_vencimento ? ( dayjs(mov.due_date_vencimento).tz(dayjs.tz.guess()).isBefore(dayjs().startOf('day')) ? (<>Previsão Vencida <br/> <strong>{formatarData(mov.due_date_vencimento)}</strong></>) : (<>Previsto para <br/> <strong>{formatarData(mov.due_date_vencimento)}</strong></>) ) : ("Aguardando recebimento")}
                 </td>
                 <td className="text-center"><Link to={`/Form_Rec_Des/${mov.id}`} className="btn btn-sm btn-outline-secondary"><i className="bi bi-pencil-square"></i> Editar</Link></td>

@@ -6,6 +6,7 @@ import Api from "../servico/Api";
 export default function FormTrocarSenha() {
   const navigate = useNavigate();
   
+  const [senhaAtual, setSenhaAtual] = useState('');
   const [senhaNova, setSenhaNova] = useState('');
   const [senhaConfirmada, setSenhaConfirmada] = useState('');
   const [mensagem, setMensagem] = useState('');
@@ -15,6 +16,11 @@ export default function FormTrocarSenha() {
 
     if (!token) {
       setMensagem("Usuário não autenticado.");
+      return;
+    }
+
+    if (!senhaAtual) {
+      setMensagem("Informe a senha atual.");
       return;
     }
 
@@ -31,12 +37,13 @@ export default function FormTrocarSenha() {
     try {
       const resposta = await Api.api.put(
         `/senhausuarios`,
-        { senha: senhaNova },
+        { senha: senhaNova, senhaAtual },
         { headers: { token: token } } 
       );
 
       if (resposta.status === 200) {
         setMensagem("Senha atualizada com sucesso! Redirecionando...");
+        setSenhaAtual('');
         setSenhaNova('');
         setSenhaConfirmada('');
 
@@ -46,14 +53,24 @@ export default function FormTrocarSenha() {
       }
     } catch (erro) {
       console.error(erro);
-      setMensagem("Erro ao atualizar senha.");
+      setMensagem(erro.response?.status === 400 ? "Senha atual incorreta." : "Erro ao atualizar senha.");
     }
   };
 
   return (
-    <div className="container vh-100 d-flex justify-content-center align-items-center bg-light">
+    <div className="container vh-100 d-flex justify-content-center align-items-center">
       <div className="card shadow p-4 w-100" style={{ maxWidth: "500px" }}>
         <h2 className="text-center mb-4">Alterar Senha</h2>
+
+        <div className="mb-3">
+          <label className="form-label">Senha atual</label>
+          <input
+            type="password"
+            className="form-control"
+            value={senhaAtual}
+            onChange={(e) => setSenhaAtual(e.target.value)}
+          />
+        </div>
 
         <div className="mb-3">
           <label className="form-label">Nova senha</label>

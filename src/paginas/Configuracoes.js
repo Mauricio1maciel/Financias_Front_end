@@ -9,21 +9,19 @@ export default function FormEditarUsuario() {
   const [nome, setNome] = useState('');
   const [email, setEmail] = useState('');
   const [mensagem, setMensagem] = useState('');
-  const [emailUsuarioLogado, setEmailUsuarioLogado] = useState('');
+  const [ehAdmin, setEhAdmin] = useState(false);
 
  
 useEffect(() => {
   const token = cookie.get("token");
-  console.log("Token obtido:", token); 
 
   Api.api.get("/usuarios/me", {
     headers: { token }
   })
   .then(res => {
-    console.log("Resposta da API /usuarios/me:", res.data);
     setNome(res.data.nome);
     setEmail(res.data.email);
-    setEmailUsuarioLogado(res.data.email);
+    setEhAdmin(res.data.admin === true);
   })
   .catch(err => {
     console.error("Erro na requisição /usuarios/me:", err);
@@ -54,17 +52,23 @@ useEffect(() => {
       }
     } catch (erro) {
       console.error(erro);
-      setMensagem("Erro ao atualizar os dados.");
+      setMensagem(erro.response?.status === 409 ? "Este e-mail já está em uso." : "Erro ao atualizar os dados.");
     }
   };
 
-  function sair() {
+  // Encerra a sessão também no servidor (antes o token continuava válido por até 2 h)
+  async function sair() {
+    try {
+      await Api.api.post("/usuarios/logout");
+    } catch {
+      // sem conexão ou sessão já expirada: sai do mesmo jeito
+    }
     cookie.remove("token");
     navigate("/login");
   }
 
   return (
-    <div className="container vh-100 d-flex justify-content-center align-items-center bg-light">
+    <div className="container vh-100 d-flex justify-content-center align-items-center">
       <div className="card shadow p-4 w-100" style={{ maxWidth: "500px" }}>
         <h3 className="text-center mb-4">Editar Dados do Usuário</h3>
 
@@ -109,7 +113,7 @@ useEffect(() => {
             Alterar Senha
           </Link>
 
-          {emailUsuarioLogado === "macielmauriciio@gmail.com" && (
+          {ehAdmin && (
             <Link
               to="/novousuario"
               className="btn flex-fill"

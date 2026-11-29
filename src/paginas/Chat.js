@@ -79,7 +79,7 @@ export default function ChatFinancas() {
                   className={`p-2 rounded ${
                     msg.tipo === "usuario"
                       ? "bg-primary text-white"
-                      : "bg-light"
+                      : "bg-body-secondary"
                   }`}
                   style={{ maxWidth: "70%" }}
                 >
@@ -96,7 +96,7 @@ export default function ChatFinancas() {
             {loading && (
               <div className="d-flex justify-content-start mb-2">
                 <div
-                  className="p-2 rounded bg-light"
+                  className="p-2 rounded bg-body-secondary"
                   style={{ maxWidth: "70%", fontStyle: "italic" }}
                 >
                   A IA está analisando sua pergunta...

@@ -11,3 +11,18 @@ code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
 }
+
+/* Cabeçalho/rodapé de tabela que acompanha o tema (o .table-light do Bootstrap é sempre claro) */
+.table > thead.cabecalho-tabela,
+.table > tfoot.cabecalho-tabela {
+  --bs-table-bg: var(--bs-tertiary-bg);
+}
+
+/* No tema escuro, o verde e o vermelho padrão do Bootstrap ficam com pouco contraste */
+[data-bs-theme="dark"] .text-success {
+  color: var(--bs-success-text-emphasis) !important;
+}
+
+[data-bs-theme="dark"] .text-danger {
+  color: var(--bs-danger-text-emphasis) !important;
+}

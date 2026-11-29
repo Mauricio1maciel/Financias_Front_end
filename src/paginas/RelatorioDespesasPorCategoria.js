@@ -3,6 +3,7 @@ import dayjs from 'dayjs';
 import 'dayjs/locale/pt-br';
 import { Pie } from 'react-chartjs-2';
 import { Chart as ChartJS, ArcElement, Tooltip, Legend, Title } from 'chart.js';
+import { useTema } from '../componentes/Tema';
 
 ChartJS.register(ArcElement, Tooltip, Legend, Title);
 dayjs.locale('pt-br');
@@ -26,6 +27,7 @@ const generateBackgroundColors = (count) => {
 
 
 export default function RelatorioDespesasPorCategoria({ movimentacoesDoPeriodo, mes, ano }) {
+  const { coresGrafico } = useTema();
   const despesasPorCategoria = movimentacoesDoPeriodo.reduce((acc, despesa) => {
     const categoria = despesa.group_name || 'Sem Categoria';
     if (!acc[categoria]) acc[categoria] = 0;
@@ -55,9 +57,10 @@ export default function RelatorioDespesasPorCategoria({ movimentacoesDoPeriodo, 
   const optionsChart = {
     responsive: true,
     maintainAspectRatio: false,
+    color: coresGrafico.texto,
     plugins: {
-      legend: { position: 'top' },
-      title: { display: true, text: 'Distribuição de Despesas por Categoria' },
+      legend: { position: 'top', labels: { color: coresGrafico.texto } },
+      title: { display: true, text: 'Distribuição de Despesas por Categoria', color: coresGrafico.texto },
       tooltip: { callbacks: { label: (context) => `${context.label}: ${formatarValor(context.parsed)}` } }
     },
   };
@@ -70,14 +73,14 @@ export default function RelatorioDespesasPorCategoria({ movimentacoesDoPeriodo, 
     <div>
       <h4 className="mb-3">{tituloRelatorio}</h4>
       
-      <div className="mb-4 p-3 border rounded bg-white" style={{ height: '350px', maxWidth: '450px', margin: 'auto' }}>
+      <div className="mb-4 p-3 border rounded bg-body" style={{ height: '350px', maxWidth: '450px', margin: 'auto' }}>
         <Pie data={dataChart} options={optionsChart} />
       </div>
 
       <h5 className="mt-4">Resumo por Categoria</h5>
       <div className="table-responsive">
         <table className="table table-sm table-hover table-striped">
-          <thead className="table-light">
+          <thead className="cabecalho-tabela">
             <tr><th>Categoria</th><th className="text-end">Total Gasto</th></tr>
           </thead>
           <tbody>
@@ -88,7 +91,7 @@ export default function RelatorioDespesasPorCategoria({ movimentacoesDoPeriodo, 
               </tr>
             ))}
           </tbody>
-          <tfoot className="table-light fw-bold">
+          <tfoot className="cabecalho-tabela fw-bold">
             <tr>
               <td>Total Geral</td>
               <td className="text-end text-danger">

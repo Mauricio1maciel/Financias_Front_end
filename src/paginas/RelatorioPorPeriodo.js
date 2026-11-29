@@ -3,9 +3,6 @@ import Api from "../servico/Api";
 import dayjs from "dayjs";
 import "dayjs/locale/pt-br";
 import cookie from "js-cookie";
-import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
-import "bootstrap/dist/css/bootstrap.min.css";
 
 export default function RelatorioPeriodo() {
   const [movimentacoes, setMovimentacoes] = useState([]);
@@ -41,7 +38,12 @@ export default function RelatorioPeriodo() {
   }, []);
 
   // 👉 Função para exportar PDF
-  function exportarPDF() {
+  // As bibliotecas de PDF (~140 KB) só são baixadas quando o usuário exporta
+  async function exportarPDF() {
+    const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
+      import("jspdf"),
+      import("jspdf-autotable"),
+    ]);
     const doc = new jsPDF();
     doc.setFontSize(14);
     doc.setFontSize(14);
@@ -171,7 +173,7 @@ export default function RelatorioPeriodo() {
       {/* Tabela */}
       <div className="table-responsive">
         <table className="table table-striped table-bordered">
-          <thead className="table-secondary">
+          <thead className="cabecalho-tabela">
             <tr>
               <th>Data</th>
               <th>Descrição</th>

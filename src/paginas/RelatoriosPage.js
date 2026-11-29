@@ -89,7 +89,7 @@ export default function RelatoriosPage() {
     <div className="container mt-5">
       <h2 className="mb-4">Relatórios Financeiros</h2>
 
-      <div className="row g-3 mb-4 p-3 border bg-light rounded">
+      <div className="row g-3 mb-4 p-3 border bg-body-tertiary rounded">
         <div className="col-md-4">
           <label htmlFor="tipoRelatorioSelect" className="form-label">Tipo de Relatório</label>
           <select

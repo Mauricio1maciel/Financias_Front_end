@@ -3,6 +3,7 @@ import dayjs from 'dayjs';
 import 'dayjs/locale/pt-br';
 import { Bar } from 'react-chartjs-2';
 import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend } from 'chart.js';
+import { useTema } from '../componentes/Tema';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 dayjs.locale('pt-br');
@@ -11,6 +12,7 @@ const formatarValor = (valor) => Number(valor).toLocaleString("pt-BR", { style: 
 const formatarData = (dataISO) => dataISO ? dayjs(dataISO).tz(dayjs.tz.guess()).format("DD/MM/YYYY") : "-";
 
 export default function RelatorioFluxoDeCaixa({ movimentacoesDoPeriodo, mes, ano }) {
+  const { coresGrafico } = useTema();
   const receitas = movimentacoesDoPeriodo.filter(m => m.type === 'Receita');
   const despesas = movimentacoesDoPeriodo.filter(m => m.type === 'Despesa');
 
@@ -33,12 +35,16 @@ export default function RelatorioFluxoDeCaixa({ movimentacoesDoPeriodo, mes, ano
   const optionsChart = {
     responsive: true,
     maintainAspectRatio: false,
+    color: coresGrafico.texto,
     plugins: {
-      legend: { position: 'top' },
-      title: { display: true, text: 'Receitas vs Despesas do Mês' },
+      legend: { position: 'top', labels: { color: coresGrafico.texto } },
+      title: { display: true, text: 'Receitas vs Despesas do Mês', color: coresGrafico.texto },
       tooltip: { callbacks: { label: (context) => `${context.dataset.label}: ${formatarValor(context.parsed.y)}` } }
     },
-    scales: { y: { ticks: { callback: (value) => formatarValor(value) } } }
+    scales: {
+      x: { ticks: { color: coresGrafico.texto }, grid: { color: coresGrafico.grade } },
+      y: { ticks: { color: coresGrafico.texto, callback: (value) => formatarValor(value) }, grid: { color: coresGrafico.grade } }
+    }
   };
   
   if (movimentacoesDoPeriodo.length === 0) {
@@ -70,7 +76,7 @@ export default function RelatorioFluxoDeCaixa({ movimentacoesDoPeriodo, mes, ano
         </div>
       </div>
 
-      <div className="mb-4 p-3 border rounded bg-white" style={{ height: '300px', maxWidth: '700px', margin: 'auto' }}>
+      <div className="mb-4 p-3 border rounded bg-body" style={{ height: '300px', maxWidth: '700px', margin: 'auto' }}>
         <Bar options={optionsChart} data={dataChart} />
       </div>
 
@@ -78,7 +84,7 @@ export default function RelatorioFluxoDeCaixa({ movimentacoesDoPeriodo, mes, ano
       {receitas.length > 0 ? (
         <div className="table-responsive">
           <table className="table table-sm table-hover table-striped">
-            <thead className="table-light"><tr><th>Data</th><th>Descrição</th><th className="text-end">Valor</th></tr></thead>
+            <thead className="cabecalho-tabela"><tr><th>Data</th><th>Descrição</th><th className="text-end">Valor</th></tr></thead>
             <tbody>
               {receitas.map(r => (
                 <tr key={`rec-${r.id}`}>
@@ -97,7 +103,7 @@ export default function RelatorioFluxoDeCaixa({ movimentacoesDoPeriodo, mes, ano
       {despesas.length > 0 ? (
         <div className="table-responsive">
           <table className="table table-sm table-hover table-striped">
-            <thead className="table-light"><tr><th>Data</th><th>Descrição</th><th className="text-end">Valor</th></tr></thead>
+            <thead className="cabecalho-tabela"><tr><th>Data</th><th>Descrição</th><th className="text-end">Valor</th></tr></thead>
             <tbody>
               {despesas.map(d => (
                 <tr key={`desp-${d.id}`}>

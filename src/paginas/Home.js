@@ -7,6 +7,7 @@ import timezone from "dayjs/plugin/timezone";
 import Api from "../servico/Api";
 import cookie from "js-cookie";
 import Select from "react-select";
+import { estilosSelect } from "../componentes/estilosSelect";
 
 // Configuração do Dayjs
 dayjs.locale("pt-br"); 
@@ -138,7 +139,7 @@ export default function Home() {
         const valorA = a[configOrdenacao.chave] || "";
         const valorB = b[configOrdenacao.chave] || "";
         let comparacao = 0;
-        if (configOrdenacao.chave === "value") comparacao = Number(valorA) - Number(valorB);
+        if (configOrdenacao.chave === "valor") comparacao = Number(valorA) - Number(valorB);
         else if (typeof valorA === "string" && typeof valorB === "string")
           comparacao = valorA.localeCompare(valorB, "pt-BR", { sensitivity: "base" });
         else {
@@ -161,7 +162,7 @@ export default function Home() {
   const pagos = dadosFiltradosBase.filter((d) => d.paid);
   const aPagar = dadosFiltradosBase.filter((d) => !d.paid);
   const totalDespesasVisivel = dadosOrdenados.reduce(
-    (acc, curr) => acc + Number(curr.value),
+    (acc, curr) => acc + Number(curr.valor),
     0
   );
 
@@ -214,7 +215,7 @@ export default function Home() {
           </div>
           <div className="col-md-3">
             <label className="form-label fw-bold">Categoria</label>
-            <Select options={categorias} value={filtroCategoria} onChange={setFiltroCategoria} placeholder="Selecione ou digite..." isClearable isSearchable noOptionsMessage={() => "Nenhuma categoria encontrada"} />
+            <Select styles={estilosSelect} options={categorias} value={filtroCategoria} onChange={setFiltroCategoria} placeholder="Selecione ou digite..." isClearable isSearchable noOptionsMessage={() => "Nenhuma categoria encontrada"} />
           </div>
           <div className="col-md-2">
             <label className="form-label fw-bold">Mês</label>
@@ -235,28 +236,28 @@ export default function Home() {
 
       {/* Cards de resumo */}
       <div className="d-flex flex-wrap justify-content-between mb-4">
-        <div className="p-3 bg-light rounded shadow-sm me-2 mb-2 text-center flex-fill">
+        <div className="p-3 bg-body-tertiary rounded shadow-sm me-2 mb-2 text-center flex-fill">
           <strong>{dadosOrdenados.length}</strong><br />Visíveis<br /><span className="text-muted">{formatarValor(totalDespesasVisivel)}</span>
         </div>
-        <div className="p-3 bg-light rounded shadow-sm me-2 mb-2 text-center flex-fill text-danger">
-          <strong>{atrasados.length}</strong><br />Atrasado(s)<br /><span>{formatarValor(atrasados.reduce((acc, cur) => acc + Number(cur.value), 0))}</span>
+        <div className="p-3 bg-body-tertiary rounded shadow-sm me-2 mb-2 text-center flex-fill text-danger">
+          <strong>{atrasados.length}</strong><br />Atrasado(s)<br /><span>{formatarValor(atrasados.reduce((acc, cur) => acc + Number(cur.valor), 0))}</span>
         </div>
-        <div className="p-3 bg-light rounded shadow-sm me-2 mb-2 text-center flex-fill text-success">
-          <strong>{pagos.length}</strong><br />Pago(s)<br /><span>{formatarValor(pagos.reduce((acc, cur) => acc + Number(cur.value), 0))}</span>
+        <div className="p-3 bg-body-tertiary rounded shadow-sm me-2 mb-2 text-center flex-fill text-success">
+          <strong>{pagos.length}</strong><br />Pago(s)<br /><span>{formatarValor(pagos.reduce((acc, cur) => acc + Number(cur.valor), 0))}</span>
         </div>
-        <div className="p-3 bg-light rounded shadow-sm me-2 mb-2 text-center flex-fill">
-          <strong>{aPagar.length}</strong><br />A pagar<br /><span>{formatarValor(aPagar.reduce((acc, cur) => acc + Number(cur.value), 0))}</span>
+        <div className="p-3 bg-body-tertiary rounded shadow-sm me-2 mb-2 text-center flex-fill">
+          <strong>{aPagar.length}</strong><br />A pagar<br /><span>{formatarValor(aPagar.reduce((acc, cur) => acc + Number(cur.valor), 0))}</span>
         </div>
       </div>
 
       {/* Tabela */}
       <div className="table-responsive">
         <table className="table table-bordered table-hover align-middle">
-          <thead className="table-light">
+          <thead className="cabecalho-tabela">
             <tr>
               <th onClick={() => solicitarOrdenacao("paid")} style={{ cursor: "pointer" }}>Pago <IconeOrdenacao chaveColuna="paid" /></th>
               <th onClick={() => solicitarOrdenacao("group_name")} style={{ cursor: "pointer" }}>Nome do gasto <IconeOrdenacao chaveColuna="group_name" /></th>
-              <th onClick={() => solicitarOrdenacao("value")} style={{ cursor: "pointer" }}>Valor <IconeOrdenacao chaveColuna="value" /></th>
+              <th onClick={() => solicitarOrdenacao("valor")} style={{ cursor: "pointer" }}>Valor <IconeOrdenacao chaveColuna="valor" /></th>
               <th onClick={() => solicitarOrdenacao("due_date_vencimento")} style={{ cursor: "pointer" }}>Vencimento/Pagamento <IconeOrdenacao chaveColuna="due_date_vencimento" /></th>
               <th></th>
             </tr>
