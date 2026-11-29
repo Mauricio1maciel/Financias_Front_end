@@ -131,8 +131,10 @@ export default function Receitas() {
     let dadosSensiveisAOrdenacao = [...dadosFiltradosParaTabela];
     if (configOrdenacao.chave) {
       dadosSensiveisAOrdenacao.sort((a, b) => {
-        const valorA = a[configOrdenacao.chave] || '';
-        const valorB = b[configOrdenacao.chave] || '';
+        // "categoria" vem do objeto incluído pela API (categorias.nome)
+        const valorDe = (mov) => (configOrdenacao.chave === 'categoria' ? mov.categorias?.nome : mov[configOrdenacao.chave]) || '';
+        const valorA = valorDe(a);
+        const valorB = valorDe(b);
         let comparacao = 0;
         if (configOrdenacao.chave === 'valor') {
             comparacao = Number(valorA) - Number(valorB);
@@ -261,17 +263,19 @@ export default function Receitas() {
             <tr>
               <th onClick={() => solicitarOrdenacao('paid')} style={{ cursor: 'pointer' }}>Recebido <IconeOrdenacao chaveColuna="paid" /></th>
               <th onClick={() => solicitarOrdenacao('group_name')} style={{ cursor: 'pointer' }}>Nome da Receita <IconeOrdenacao chaveColuna="group_name" /></th>
+              <th onClick={() => solicitarOrdenacao('categoria')} style={{ cursor: 'pointer' }}>Categoria <IconeOrdenacao chaveColuna="categoria" /></th>
               <th onClick={() => solicitarOrdenacao('valor')} style={{ cursor: 'pointer' }}>Valor <IconeOrdenacao chaveColuna="valor" /></th>
               <th onClick={() => solicitarOrdenacao('due_date_vencimento')} style={{ cursor: 'pointer' }}>Previsão/Recebimento <IconeOrdenacao chaveColuna="due_date_vencimento" /></th>
               <th></th>
             </tr>
           </thead>
           <tbody>
-            {dadosOrdenados.length === 0 && (<tr><td colSpan="5" className="text-center">Nenhuma receita encontrada.</td></tr>)}
+            {dadosOrdenados.length === 0 && (<tr><td colSpan="6" className="text-center">Nenhuma receita encontrada.</td></tr>)}
             {dadosOrdenados.map((mov) => (
               <tr key={mov.id}>
                 <td className="text-center"><div className="form-check form-switch d-flex justify-content-center"><input className="form-check-input" type="checkbox" role="switch" id={`switch-receita-${mov.id}`} checked={mov.paid || false} disabled={loadingUpdate} onChange={() => toggleRecebido(mov.id, mov.paid)}/></div></td>
                 <td>{mov.group_name}</td>
+                <td>{mov.categorias?.nome || "-"}</td>
                 <td className="fw-bold text-success">{formatarValor(mov.valor)}</td>
                 <td className={mov.paid ? "text-success" : (mov.due_date_vencimento && dayjs(mov.due_date_vencimento).tz(dayjs.tz.guess()).isBefore(dayjs().startOf('day'))) ? "text-danger" : "text-warning-emphasis"}>
                   {mov.paid ? (<>Recebido em <br/> <strong>{formatarData(mov.data_pagamento)}</strong></>) : mov.due_date_vencimento ? ( dayjs(mov.due_date_vencimento).tz(dayjs.tz.guess()).isBefore(dayjs().startOf('day')) ? (<>Previsão Vencida <br/> <strong>{formatarData(mov.due_date_vencimento)}</strong></>) : (<>Previsto para <br/> <strong>{formatarData(mov.due_date_vencimento)}</strong></>) ) : ("Aguardando recebimento")}

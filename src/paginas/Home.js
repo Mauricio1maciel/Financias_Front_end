@@ -141,8 +141,10 @@ export default function Home() {
     let dadosSensiveisAOrdenacao = [...dadosFiltradosParaTabela];
     if (configOrdenacao.chave) {
       dadosSensiveisAOrdenacao.sort((a, b) => {
-        const valorA = a[configOrdenacao.chave] || "";
-        const valorB = b[configOrdenacao.chave] || "";
+        // "categoria" vem do objeto incluído pela API (categorias.nome)
+        const valorDe = (mov) => (configOrdenacao.chave === "categoria" ? mov.categorias?.nome : mov[configOrdenacao.chave]) || "";
+        const valorA = valorDe(a);
+        const valorB = valorDe(b);
         let comparacao = 0;
         if (configOrdenacao.chave === "valor") comparacao = Number(valorA) - Number(valorB);
         else if (typeof valorA === "string" && typeof valorB === "string")
@@ -270,13 +272,14 @@ export default function Home() {
             <tr>
               <th onClick={() => solicitarOrdenacao("paid")} style={{ cursor: "pointer" }}>Pago <IconeOrdenacao chaveColuna="paid" /></th>
               <th onClick={() => solicitarOrdenacao("group_name")} style={{ cursor: "pointer" }}>Nome do gasto <IconeOrdenacao chaveColuna="group_name" /></th>
+              <th onClick={() => solicitarOrdenacao("categoria")} style={{ cursor: "pointer" }}>Categoria <IconeOrdenacao chaveColuna="categoria" /></th>
               <th onClick={() => solicitarOrdenacao("valor")} style={{ cursor: "pointer" }}>Valor <IconeOrdenacao chaveColuna="valor" /></th>
               <th onClick={() => solicitarOrdenacao("due_date_vencimento")} style={{ cursor: "pointer" }}>Vencimento/Pagamento <IconeOrdenacao chaveColuna="due_date_vencimento" /></th>
               <th></th>
             </tr>
           </thead>
           <tbody>
-            {dadosOrdenados.length === 0 && <tr><td colSpan="5" className="text-center">Nenhuma despesa encontrada.</td></tr>}
+            {dadosOrdenados.length === 0 && <tr><td colSpan="6" className="text-center">Nenhuma despesa encontrada.</td></tr>}
             {dadosOrdenados.map((mov) => (
               <tr key={mov.id}>
                 <td className="text-center">
@@ -285,6 +288,7 @@ export default function Home() {
                   </div>
                 </td>
                 <td>{mov.group_name}</td>
+                <td>{mov.categorias?.nome || "-"}</td>
                 <td className="fw-bold text-danger">{formatarValor(mov.valor)}</td>
                 <td className={mov.paid ? "text-success" : mov.due_date_vencimento && dayjs(mov.due_date_vencimento).tz(dayjs.tz.guess()).isBefore(dayjs().startOf("day")) ? "text-danger" : ""}>
                   {mov.paid ? <>Pago em <br /><strong>{formatarData(mov.data_pagamento)}</strong></> : mov.due_date_vencimento && dayjs(mov.due_date_vencimento).tz(dayjs.tz.guess()).isBefore(dayjs().startOf("day")) ? <>Venceu em <br /><strong>{formatarData(mov.due_date_vencimento)}</strong></> : mov.due_date_vencimento ? <>Vence em <br /><strong>{formatarData(mov.due_date_vencimento)}</strong></> : "Data indefinida"}
