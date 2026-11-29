@@ -8,6 +8,7 @@ import Api from "../servico/Api";
 import cookie from "js-cookie";
 import Select from 'react-select';
 import { estilosSelect } from '../componentes/estilosSelect';
+import { ehVale, somaValores } from '../componentes/vale';
 
 // Configura o Dayjs
 dayjs.locale('pt-br');
@@ -58,7 +59,7 @@ export default function Receitas() {
         }))).sort((a, b) => b - a);
         setAnosDisponiveis(anos.length > 0 ? anos : [dayjs().year()]);
 
-        const receitas = data.filter(mov => mov.type === 'Receita');
+        const receitas = data.filter(mov => mov.type === 'Receita' && !ehVale(mov));
         const nomesUnicos = [...new Set(receitas.map(item => item.group_name.trim()))].sort();
         const categoriasParaSelect = nomesUnicos.map(nome => ({ value: nome, label: nome }));
         setCategorias(categoriasParaSelect);
@@ -92,24 +93,25 @@ export default function Receitas() {
   
   // --- LÓGICA DE FILTRO CORRIGIDA ---
   // 1. Cria uma base de dados com todos os filtros, EXCETO o de status (recebido/não recebido)
+  const noPeriodo = (d) => {
+    const dataRef = d.data_lancamento || d.data_pagamento || d.due_date_vencimento;
+    if (ano !== 'todos' && ano && !(dataRef && dayjs(dataRef).year() === Number(ano))) return false;
+    if (mes !== 'todos' && mes && !(dataRef && (dayjs(dataRef).month() + 1) === Number(mes))) return false;
+    return true;
+  };
+
+  // Recargas do vale alimentação têm saldo próprio (tela Vale alimentação)
   const dadosFiltradosBase = useMemo(() => {
     return dados
-      .filter((d) => d.type === "Receita")
+      .filter((d) => d.type === "Receita" && !ehVale(d))
       .filter((d) => {
         if (!filtroCategoria) return true;
         return normalizarTexto(d.group_name) === normalizarTexto(filtroCategoria.value);
       })
-      .filter((d) => {
-        if (ano === 'todos' || !ano) return true;
-        const dataRef = d.data_lancamento || d.data_pagamento || d.due_date_vencimento;
-        return dataRef && dayjs(dataRef).year() === Number(ano);
-      })
-      .filter((d) => {
-        if (mes === 'todos' || !mes) return true;
-        const dataRef = d.data_lancamento || d.data_pagamento || d.due_date_vencimento;
-        return dataRef && (dayjs(dataRef).month() + 1) === Number(mes);
-      });
-  }, [dados, filtroCategoria, ano, mes]);
+      .filter(noPeriodo);
+  }, [dados, filtroCategoria, ano, mes]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const recargasDoVale = dados.filter((d) => d.type === "Receita" && ehVale(d) && noPeriodo(d));
 
   // 2. Cria a lista para a TABELA, aplicando o filtro de status sobre a base
   const dadosFiltradosParaTabela = useMemo(() => {
@@ -244,6 +246,13 @@ export default function Receitas() {
             <span>{formatarValor(aReceber.reduce((acc, cur) => acc + Number(cur.valor), 0))}</span>
           </div>
         </div>
+      {recargasDoVale.length > 0 && (
+        <div className="alert alert-secondary py-2 small">
+          <i className="bi bi-info-circle me-1"></i>
+          {recargasDoVale.length} recarga(s) do vale ({formatarValor(somaValores(recargasDoVale))}) não
+          entram neste resumo. <Link to="/vales">Ver vale alimentação</Link>
+        </div>
+      )}
       <div className="table-responsive">
         <table className="table table-bordered table-hover align-middle">
           <thead className="cabecalho-tabela">

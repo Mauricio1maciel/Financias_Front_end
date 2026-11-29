@@ -3,6 +3,7 @@ import Api from "../servico/Api";
 import dayjs from "dayjs";
 import "dayjs/locale/pt-br";
 import cookie from "js-cookie";
+import { ehVale } from "../componentes/vale";
 
 export default function RelatorioPeriodo() {
   const [movimentacoes, setMovimentacoes] = useState([]);
@@ -35,7 +36,11 @@ export default function RelatorioPeriodo() {
 
   useEffect(() => {
     carregarMovimentacoes();
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // O vale alimentação tem saldo próprio: fica fora do resultado do período
+  const dinheiro = movimentacoes.filter((m) => !ehVale(m));
+  const vale = movimentacoes.filter(ehVale);
 
   // 👉 Função para exportar PDF
   // As bibliotecas de PDF (~140 KB) só são baixadas quando o usuário exporta
@@ -59,9 +64,9 @@ export default function RelatorioPeriodo() {
     doc.setFontSize(11);
     doc.text(periodoTexto, 14, 28);
 
-    // Separar receitas e despesas pelo valor
-    const receitas = movimentacoes.filter(m => m.type === "Receita"); 
-    const despesas = movimentacoes.filter(m => m.type === "Despesa"); 
+    // Separar receitas e despesas (o vale vai numa tabela própria no fim)
+    const receitas = dinheiro.filter(m => m.type === "Receita");
+    const despesas = dinheiro.filter(m => m.type === "Despesa");
 
     const formatarValor = (v) => `R$ ${Math.abs(Number(v)).toFixed(2)}`;
 
@@ -129,6 +134,35 @@ export default function RelatorioPeriodo() {
     doc.setTextColor(0, 0, 0); // preto
     doc.text(`Resultado do Período: R$ ${resultado.toFixed(2)}`, 14, doc.lastAutoTable.finalY + 15);
 
+    // --- VALE ALIMENTAÇÃO (fora do resultado) ---
+    if (vale.length > 0) {
+      const recargas = vale.filter(m => m.type === "Receita").reduce((acc, m) => acc + Number(m.valor), 0);
+      const gastos = vale.filter(m => m.type === "Despesa").reduce((acc, m) => acc + Number(m.valor), 0);
+
+      doc.text("Vale alimentação (não entra no resultado acima)", 14, doc.lastAutoTable.finalY + 28);
+      autoTable(doc, {
+        startY: doc.lastAutoTable.finalY + 32,
+        head: [["Data", "Descrição", "Tipo", "Valor"]],
+        body: vale.map(m => [
+          dayjs(m.data_lancamento).format("DD/MM/YYYY"),
+          m.group_name,
+          m.type === "Receita" ? "Recarga" : "Gasto",
+          formatarValor(m.valor),
+        ]),
+        foot: [
+          [
+            { content: `Recargas ${formatarValor(recargas)}  |  Gastos ${formatarValor(gastos)}  |  Recargas - gastos`, colSpan: 3, styles: { halign: "right", fontStyle: "bold" } },
+            `${recargas - gastos < 0 ? "-" : ""}${formatarValor(recargas - gastos)}`,
+          ]
+        ],
+        styles: { fontSize: 10, textColor: [0,0,0], lineColor: [0,0,0] },
+        headStyles: { fontStyle: "bold", halign: "center", textColor: [0,0,0], fillColor: [255,255,255] },
+        footStyles: { fontStyle: "bold", halign: "right", textColor: [0,0,0], fillColor: [255,255,255] },
+        theme: "grid",
+        alternateRowStyles: linhaEscura,
+      });
+    }
+
     doc.save("Relatorio.pdf");
   }
 
@@ -182,8 +216,8 @@ export default function RelatorioPeriodo() {
             </tr>
           </thead>
           <tbody>
-            {movimentacoes.length > 0 ? (
-              movimentacoes.map((mov) => (
+            {dinheiro.length > 0 ? (
+              dinheiro.map((mov) => (
                 <tr key={mov.id}>
                   <td>{dayjs(mov.data_lancamento).format("DD/MM/YYYY")}</td>
                   <td>{mov.group_name}</td>
@@ -202,6 +236,34 @@ export default function RelatorioPeriodo() {
           </tbody>
         </table>
       </div>
+
+      {vale.length > 0 && (
+        <>
+          <h5 className="mt-4">Vale alimentação <small className="text-body-secondary">(fora do resultado)</small></h5>
+          <div className="table-responsive">
+            <table className="table table-striped table-bordered">
+              <thead className="cabecalho-tabela">
+                <tr>
+                  <th>Data</th>
+                  <th>Descrição</th>
+                  <th>Tipo</th>
+                  <th>Valor</th>
+                </tr>
+              </thead>
+              <tbody>
+                {vale.map((mov) => (
+                  <tr key={mov.id}>
+                    <td>{dayjs(mov.data_lancamento).format("DD/MM/YYYY")}</td>
+                    <td>{mov.group_name}</td>
+                    <td>{mov.type === "Receita" ? "Recarga" : "Gasto"}</td>
+                    <td>R$ {Number(mov.valor).toFixed(2)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
     </div>
   );
 }

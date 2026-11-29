@@ -1,23 +1,25 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import dayjs from "dayjs";
 import Api from "../servico/Api";
 
 export default function FormRecDes() {
   const navigate = useNavigate();
   const { id } = useParams();
+  // A tela do vale abre o formulário já com tipo e meio: ?tipo=Despesa&meio=4
+  const [parametros] = useSearchParams();
 
   const [carregando, setCarregando] = useState(true);
   const [salvando, setSalvando] = useState(false);
 
   // Estados dos campos
-  const [type, setType] = useState("");
+  const [type, setType] = useState(id ? "" : parametros.get("tipo") || "");
   const [group_name, setGroupName] = useState("");
   const [valor, setValor] = useState("");
   const [paid, setPaid] = useState(false);
 
   const [categoriaId, setCategoriaId] = useState("");
-  const [meioPagamentoId, setMeioPagamentoId] = useState("");
+  const [meioPagamentoId, setMeioPagamentoId] = useState(id ? "" : parametros.get("meio") || "");
 
   const [categorias, setCategorias] = useState([]);
   const [meiosPagamento, setMeiosPagamento] = useState([]);
@@ -25,7 +27,13 @@ export default function FormRecDes() {
   const [dataLancamento, setDataLancamento] = useState("");
   const [dueDateVencimento, setDueDateVencimento] = useState("");
 
-  const voltar = () => navigate("/");
+  // Vale alimentação/refeição: saldo separado, sem vencimento e sempre "pago"
+  const meioSelecionado = meiosPagamento.find((m) => String(m.id) === String(meioPagamentoId));
+  const ehVale = Boolean(meioSelecionado?.vale);
+  const meiosComuns = meiosPagamento.filter((m) => !m.vale);
+  const meiosVale = meiosPagamento.filter((m) => m.vale);
+
+  const voltar = () => navigate(ehVale ? "/vales" : "/");
 
   // Carregar dados e listas
   useEffect(() => {
@@ -97,7 +105,7 @@ export default function FormRecDes() {
       categoria_id: categoriaId,
       meio_pagamento_id: meioPagamentoId,
       data_lancamento: dataLancamento || dayjs().format("YYYY-MM-DD"),
-      due_date_vencimento: dueDateVencimento || null,
+      due_date_vencimento: ehVale ? null : dueDateVencimento || null,
     };
 
     try {
@@ -107,8 +115,8 @@ export default function FormRecDes() {
         await Api.api.post("/movimentacoes", dados);
       }
       voltar();
-    } catch {
-      alert("Erro ao salvar");
+    } catch (erro) {
+      alert(erro.response?.data?.erro || "Erro ao salvar");
     } finally {
       setSalvando(false);
     }
@@ -150,8 +158,8 @@ export default function FormRecDes() {
                     onChange={(e) => setType(e.target.value)}
                   >
                     <option value="">Selecione...</option>
-                    <option value="Receita">Receita</option>
-                    <option value="Despesa">Despesa</option>
+                    <option value="Receita">{ehVale ? "Recarga do vale" : "Receita"}</option>
+                    <option value="Despesa">{ehVale ? "Gasto no vale" : "Despesa"}</option>
                   </select>
                 </div>
 
@@ -163,14 +171,36 @@ export default function FormRecDes() {
                     onChange={(e) => setMeioPagamentoId(e.target.value)}
                   >
                     <option value="">Selecione...</option>
-                    {meiosPagamento.map((m) => (
-                      <option key={m.id} value={m.id}>
-                        {m.nome}
-                      </option>
-                    ))}
+                    {meiosVale.length === 0 ? (
+                      meiosComuns.map((m) => (
+                        <option key={m.id} value={m.id}>{m.nome}</option>
+                      ))
+                    ) : (
+                      <>
+                        <optgroup label="Dinheiro, PIX e cartões">
+                          {meiosComuns.map((m) => (
+                            <option key={m.id} value={m.id}>{m.nome}</option>
+                          ))}
+                        </optgroup>
+                        <optgroup label="Vales (saldo separado)">
+                          {meiosVale.map((m) => (
+                            <option key={m.id} value={m.id}>{m.nome}</option>
+                          ))}
+                        </optgroup>
+                      </>
+                    )}
                   </select>
                 </div>
               </div>
+
+              {ehVale && (
+                <div className="alert alert-info py-2 small">
+                  <i className="bi bi-info-circle me-1"></i>
+                  Lançamento no vale: não entra nos totais de receitas e despesas, só no saldo
+                  de <strong>{meioSelecionado.nome}</strong>. Use <em>Recarga</em> para o crédito
+                  que cai no cartão e <em>Gasto</em> para as compras.
+                </div>
+              )}
 
               {/* LINHA 2: Categoria e Valor */}
               <div className="row">
@@ -225,6 +255,7 @@ export default function FormRecDes() {
                   />
                 </div>
 
+                {!ehVale && (
                 <div className="col-md-6 mb-3">
                   <label className="form-label">Data de Vencimento</label>
                   <input
@@ -234,10 +265,11 @@ export default function FormRecDes() {
                     onChange={(e) => setDueDateVencimento(e.target.value)}
                   />
                 </div>
+                )}
               </div>
 
               {/* Checkbox de despesa paga */}
-              {type === "Despesa" && (
+              {type === "Despesa" && !ehVale && (
                 <div className="form-check mb-3">
                   <input
                     className="form-check-input"

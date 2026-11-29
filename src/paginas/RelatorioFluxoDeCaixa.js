@@ -11,7 +11,26 @@ dayjs.locale('pt-br');
 const formatarValor = (valor) => Number(valor).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const formatarData = (dataISO) => dataISO ? dayjs(dataISO).tz(dayjs.tz.guess()).format("DD/MM/YYYY") : "-";
 
-export default function RelatorioFluxoDeCaixa({ movimentacoesDoPeriodo, mes, ano }) {
+// Recargas e gastos do vale no mês, separados do dinheiro
+function ResumoVale({ lancamentos }) {
+  if (lancamentos.length === 0) return null;
+  const recargas = lancamentos.filter(m => m.type === 'Receita').reduce((acc, m) => acc + Number(m.valor), 0);
+  const gastos = lancamentos.filter(m => m.type === 'Despesa').reduce((acc, m) => acc + Number(m.valor), 0);
+
+  return (
+    <div className="border rounded p-3 mt-4 bg-body-tertiary">
+      <h5 className="mb-1"><i className="bi bi-basket me-2"></i>Vale alimentação no mês</h5>
+      <p className="small text-body-secondary mb-2">Fora dos totais acima: o vale só pode ser gasto em estabelecimentos específicos.</p>
+      <div className="d-flex flex-wrap gap-4">
+        <div><div className="small text-body-secondary">Recargas</div><strong className="text-success">{formatarValor(recargas)}</strong></div>
+        <div><div className="small text-body-secondary">Gastos</div><strong className="text-danger">{formatarValor(gastos)}</strong></div>
+        <div><div className="small text-body-secondary">Recargas − gastos</div><strong>{formatarValor(recargas - gastos)}</strong></div>
+      </div>
+    </div>
+  );
+}
+
+export default function RelatorioFluxoDeCaixa({ movimentacoesDoPeriodo, valeDoPeriodo = [], mes, ano }) {
   const { coresGrafico } = useTema();
   const receitas = movimentacoesDoPeriodo.filter(m => m.type === 'Receita');
   const despesas = movimentacoesDoPeriodo.filter(m => m.type === 'Despesa');
@@ -48,7 +67,12 @@ export default function RelatorioFluxoDeCaixa({ movimentacoesDoPeriodo, mes, ano
   };
   
   if (movimentacoesDoPeriodo.length === 0) {
-    return <p className="text-center fst-italic">Nenhuma movimentação encontrada para {nomeMes.charAt(0).toUpperCase() + nomeMes.slice(1)} de {ano}.</p>;
+    return (
+      <>
+        <p className="text-center fst-italic">Nenhuma movimentação encontrada para {nomeMes.charAt(0).toUpperCase() + nomeMes.slice(1)} de {ano}.</p>
+        <ResumoVale lancamentos={valeDoPeriodo} />
+      </>
+    );
   }
 
   return (
@@ -117,6 +141,8 @@ export default function RelatorioFluxoDeCaixa({ movimentacoesDoPeriodo, mes, ano
           </table>
         </div>
       ) : <p className="fst-italic">Nenhuma despesa registrada para este período.</p>}
+
+      <ResumoVale lancamentos={valeDoPeriodo} />
     </div>
   );
 }

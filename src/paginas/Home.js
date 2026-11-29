@@ -8,6 +8,7 @@ import Api from "../servico/Api";
 import cookie from "js-cookie";
 import Select from "react-select";
 import { estilosSelect } from "../componentes/estilosSelect";
+import { ehVale, somaValores } from "../componentes/vale";
 
 // Configuração do Dayjs
 dayjs.locale("pt-br"); 
@@ -65,7 +66,7 @@ export default function Home() {
         ).sort((a, b) => b - a);
         setAnosDisponiveis(anos.length > 0 ? anos : [dayjs().year()]);
 
-        const despesas = data.filter((mov) => mov.type === "Despesa");
+        const despesas = data.filter((mov) => mov.type === "Despesa" && !ehVale(mov));
         const nomesUnicos = [
           ...new Set(despesas.map((item) => item.group_name.trim())),
         ].sort();
@@ -103,9 +104,17 @@ export default function Home() {
   }, []);
 
   // --- Filtros ---
+  const noPeriodo = (d) => {
+    const dataRef = d.data_lancamento || d.data_pagamento || d.due_date_vencimento;
+    if (ano !== "todos" && ano && !(dataRef && dayjs(dataRef).year() === Number(ano))) return false;
+    if (mes !== "todos" && mes && !(dataRef && dayjs(dataRef).month() + 1 === Number(mes))) return false;
+    return true;
+  };
+
+  // Gastos no vale alimentação têm saldo próprio (tela Vale alimentação)
   const dadosFiltradosBase = useMemo(() => {
     return dados
-      .filter((d) => d.type === "Despesa")
+      .filter((d) => d.type === "Despesa" && !ehVale(d))
       .filter((d) => {
         if (!filtroCategoria) return true;
         return (
@@ -113,17 +122,10 @@ export default function Home() {
           normalizarTexto(filtroCategoria.value)
         );
       })
-      .filter((d) => {
-        if (ano === "todos" || !ano) return true;
-        const dataRef = d.data_lancamento || d.data_pagamento || d.due_date_vencimento;
-        return dataRef && dayjs(dataRef).year() === Number(ano);
-      })
-      .filter((d) => {
-        if (mes === "todos" || !mes) return true;
-        const dataRef = d.data_lancamento || d.data_pagamento || d.due_date_vencimento;
-        return dataRef && dayjs(dataRef).month() + 1 === Number(mes);
-      });
-  }, [dados, filtroCategoria, ano, mes]);
+      .filter(noPeriodo);
+  }, [dados, filtroCategoria, ano, mes]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const gastosNoVale = dados.filter((d) => d.type === "Despesa" && ehVale(d) && noPeriodo(d));
 
   const dadosFiltradosParaTabela = useMemo(() => {
     if (filtroPago === "todos") return dadosFiltradosBase;
@@ -249,6 +251,14 @@ export default function Home() {
           <strong>{aPagar.length}</strong><br />A pagar<br /><span>{formatarValor(aPagar.reduce((acc, cur) => acc + Number(cur.valor), 0))}</span>
         </div>
       </div>
+
+      {gastosNoVale.length > 0 && (
+        <div className="alert alert-secondary py-2 small">
+          <i className="bi bi-info-circle me-1"></i>
+          {gastosNoVale.length} gasto(s) no vale ({formatarValor(somaValores(gastosNoVale))}) não
+          entram neste resumo. <Link to="/vales">Ver vale alimentação</Link>
+        </div>
+      )}
 
       {/* Tabela */}
       <div className="table-responsive">

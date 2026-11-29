@@ -9,13 +9,15 @@ import {
   FaPlus,
   FaFileAlt,
   FaMoon,
-  FaSun
+  FaSun,
+  FaUtensils
 } from "react-icons/fa";
 import { useTema } from "./Tema";
 
 const itensMenu = [
   { rota: "/despesas", icone: FaMoneyBillWave, texto: "Despesas" },
   { rota: "/receitas", icone: FaPiggyBank, texto: "Receitas" },
+  { rota: "/vales", icone: FaUtensils, texto: "Vale alimentação" },
   { rota: "/Form_Rec_Des", icone: FaPlus, texto: "Adicionar" },
   { rota: "/relatoriospage", icone: FaChartLine, texto: "Relatórios" },
   { rota: "/relatorioperiodo", icone: FaFileAlt, texto: "Relatório - Detalhado" },

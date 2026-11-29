@@ -16,6 +16,7 @@ const Configuracoes = lazy(() => import("./paginas/Configuracoes"));
 const FormTrocarSenha = lazy(() => import("./paginas/FormTrocarSenha"));
 const FormNovoUsuario = lazy(() => import("./paginas/FormNovoUsuario"));
 const Chat = lazy(() => import("./paginas/Chat"));
+const Vales = lazy(() => import("./paginas/Vales"));
 const RelatorioPeriodo = lazy(() => import("./paginas/RelatorioPorPeriodo"));
 
 function AppContent() {
@@ -61,6 +62,7 @@ function AppContent() {
           <Route path="/novousuario" element={<PaginaSegura><FormNovoUsuario /></PaginaSegura>} />
           <Route path="/trocarsenha" element={<PaginaSegura><FormTrocarSenha /></PaginaSegura>} />
           <Route path="/receitas" element={<PaginaSegura><Receitas /></PaginaSegura>} />
+          <Route path="/vales" element={<PaginaSegura><Vales /></PaginaSegura>} />
           <Route path="/relatoriospage" element={<PaginaSegura><RelatoriosPage /></PaginaSegura>} />
           <Route path="/relatorioperiodo" element={<PaginaSegura><RelatorioPeriodo /></PaginaSegura>} />
           <Route path="/Form_Rec_Des" element={<PaginaSegura><FormRecDes /></PaginaSegura>} />

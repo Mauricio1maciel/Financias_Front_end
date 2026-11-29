@@ -7,6 +7,7 @@ import Api from "../servico/Api";
 
 import RelatorioFluxoDeCaixa from './RelatorioFluxoDeCaixa';
 import RelatorioDespesasPorCategoria from './RelatorioDespesasPorCategoria';
+import { ehVale } from '../componentes/vale';
 
 // Configurar Dayjs
 dayjs.locale('pt-br');
@@ -66,6 +67,10 @@ export default function RelatoriosPage() {
            (dataMovimentacao.month() + 1) === mes;
   });
 
+  // O vale alimentação tem saldo próprio: fica fora dos totais e aparece à parte
+  const dinheiroDoPeriodo = movimentacoesFiltradasPorPeriodo.filter(mov => !ehVale(mov));
+  const valeDoPeriodo = movimentacoesFiltradasPorPeriodo.filter(ehVale);
+
   const renderRelatorioSelecionado = () => {
     if (loading) {
       return <div className="text-center"><div className="spinner-border" role="status"><span className="visually-hidden">Carregando...</span></div></div>;
@@ -76,9 +81,9 @@ export default function RelatoriosPage() {
 
     switch (tipoRelatorio) {
       case 'fluxoCaixa':
-        return <RelatorioFluxoDeCaixa movimentacoesDoPeriodo={movimentacoesFiltradasPorPeriodo} mes={mes} ano={ano} />;
+        return <RelatorioFluxoDeCaixa movimentacoesDoPeriodo={dinheiroDoPeriodo} valeDoPeriodo={valeDoPeriodo} mes={mes} ano={ano} />;
       case 'despesasCategoria':
-        const despesasDoPeriodo = movimentacoesFiltradasPorPeriodo.filter(m => m.type === 'Despesa');
+        const despesasDoPeriodo = dinheiroDoPeriodo.filter(m => m.type === 'Despesa');
         return <RelatorioDespesasPorCategoria movimentacoesDoPeriodo={despesasDoPeriodo} mes={mes} ano={ano} />;
       default:
         return <p className="text-center">Selecione um tipo de relatório e um período.</p>;
