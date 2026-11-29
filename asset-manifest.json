@@ -1,11 +1,11 @@
 {
   "files": {
     "main.css": "/Financias_Front_end/static/css/main.b735766a.css",
-    "main.js": "/Financias_Front_end/static/js/main.ab6f6358.js",
-    "static/js/770.1d1bc443.chunk.js": "/Financias_Front_end/static/js/770.1d1bc443.chunk.js",
+    "main.js": "/Financias_Front_end/static/js/main.2f039ab3.js",
+    "static/js/770.d3848c32.chunk.js": "/Financias_Front_end/static/js/770.d3848c32.chunk.js",
     "static/js/551.75cb4796.chunk.js": "/Financias_Front_end/static/js/551.75cb4796.chunk.js",
-    "static/js/760.c9c31803.chunk.js": "/Financias_Front_end/static/js/760.c9c31803.chunk.js",
-    "static/js/982.478eb4a4.chunk.js": "/Financias_Front_end/static/js/982.478eb4a4.chunk.js",
+    "static/js/601.4a654f38.chunk.js": "/Financias_Front_end/static/js/601.4a654f38.chunk.js",
+    "static/js/368.5f8bcdf5.chunk.js": "/Financias_Front_end/static/js/368.5f8bcdf5.chunk.js",
     "static/js/550.ab0fcdad.chunk.js": "/Financias_Front_end/static/js/550.ab0fcdad.chunk.js",
     "static/js/734.f0848eab.chunk.js": "/Financias_Front_end/static/js/734.f0848eab.chunk.js",
     "static/js/40.0b1dfa62.chunk.js": "/Financias_Front_end/static/js/40.0b1dfa62.chunk.js",
@@ -20,11 +20,11 @@
     "static/js/58.ada222f2.chunk.js": "/Financias_Front_end/static/js/58.ada222f2.chunk.js",
     "index.html": "/Financias_Front_end/index.html",
     "main.b735766a.css.map": "/Financias_Front_end/static/css/main.b735766a.css.map",
-    "main.ab6f6358.js.map": "/Financias_Front_end/static/js/main.ab6f6358.js.map",
-    "770.1d1bc443.chunk.js.map": "/Financias_Front_end/static/js/770.1d1bc443.chunk.js.map",
+    "main.2f039ab3.js.map": "/Financias_Front_end/static/js/main.2f039ab3.js.map",
+    "770.d3848c32.chunk.js.map": "/Financias_Front_end/static/js/770.d3848c32.chunk.js.map",
     "551.75cb4796.chunk.js.map": "/Financias_Front_end/static/js/551.75cb4796.chunk.js.map",
-    "760.c9c31803.chunk.js.map": "/Financias_Front_end/static/js/760.c9c31803.chunk.js.map",
-    "982.478eb4a4.chunk.js.map": "/Financias_Front_end/static/js/982.478eb4a4.chunk.js.map",
+    "601.4a654f38.chunk.js.map": "/Financias_Front_end/static/js/601.4a654f38.chunk.js.map",
+    "368.5f8bcdf5.chunk.js.map": "/Financias_Front_end/static/js/368.5f8bcdf5.chunk.js.map",
     "550.ab0fcdad.chunk.js.map": "/Financias_Front_end/static/js/550.ab0fcdad.chunk.js.map",
     "734.f0848eab.chunk.js.map": "/Financias_Front_end/static/js/734.f0848eab.chunk.js.map",
     "40.0b1dfa62.chunk.js.map": "/Financias_Front_end/static/js/40.0b1dfa62.chunk.js.map",
@@ -40,6 +40,6 @@
   },
   "entrypoints": [
     "static/css/main.b735766a.css",
-    "static/js/main.ab6f6358.js"
+    "static/js/main.2f039ab3.js"
   ]
 }
