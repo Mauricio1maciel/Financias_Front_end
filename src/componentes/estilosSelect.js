@@ -26,6 +26,7 @@ export const estilosSelect = {
     ":active": { backgroundColor: "var(--bs-secondary-bg)" },
   }),
   singleValue: (base) => ({ ...base, color: "var(--bs-body-color)" }),
+  groupHeading: (base) => ({ ...base, color: "var(--bs-secondary-color)" }),
   input: (base) => ({ ...base, color: "var(--bs-body-color)" }),
   placeholder: (base) => ({ ...base, color: "var(--bs-secondary-color)" }),
   noOptionsMessage: (base) => ({ ...base, color: "var(--bs-secondary-color)" }),

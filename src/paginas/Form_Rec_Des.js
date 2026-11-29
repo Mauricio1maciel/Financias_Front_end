@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import dayjs from "dayjs";
+import Select from "react-select";
 import Api from "../servico/Api";
+import { estilosSelect } from "../componentes/estilosSelect";
 
 export default function FormRecDes() {
   const navigate = useNavigate();
@@ -32,6 +34,17 @@ export default function FormRecDes() {
   const ehVale = Boolean(meioSelecionado?.vale);
   const meiosComuns = meiosPagamento.filter((m) => !m.vale);
   const meiosVale = meiosPagamento.filter((m) => m.vale);
+
+  // Opções dos campos com pesquisa (react-select): clica para escolher ou digita para filtrar
+  const paraOpcao = (item) => ({ value: item.id, label: item.nome });
+  const opcoesMeio = meiosVale.length === 0
+    ? meiosComuns.map(paraOpcao)
+    : [
+        { label: "Dinheiro, PIX e cartões", options: meiosComuns.map(paraOpcao) },
+        { label: "Vales (saldo separado)", options: meiosVale.map(paraOpcao) },
+      ];
+  const opcoesCategoria = categorias.map(paraOpcao);
+  const categoriaSelecionada = opcoesCategoria.find((o) => String(o.value) === String(categoriaId)) || null;
 
   const voltar = () => navigate(ehVale ? "/vales" : "/");
 
@@ -164,32 +177,17 @@ export default function FormRecDes() {
                 </div>
 
                 <div className="col-md-6 mb-3">
-                  <label className="form-label">Meio de Pagamento</label>
-                  <select
-                    className="form-select"
-                    value={meioPagamentoId}
-                    onChange={(e) => setMeioPagamentoId(e.target.value)}
-                  >
-                    <option value="">Selecione...</option>
-                    {meiosVale.length === 0 ? (
-                      meiosComuns.map((m) => (
-                        <option key={m.id} value={m.id}>{m.nome}</option>
-                      ))
-                    ) : (
-                      <>
-                        <optgroup label="Dinheiro, PIX e cartões">
-                          {meiosComuns.map((m) => (
-                            <option key={m.id} value={m.id}>{m.nome}</option>
-                          ))}
-                        </optgroup>
-                        <optgroup label="Vales (saldo separado)">
-                          {meiosVale.map((m) => (
-                            <option key={m.id} value={m.id}>{m.nome}</option>
-                          ))}
-                        </optgroup>
-                      </>
-                    )}
-                  </select>
+                  <label className="form-label" htmlFor="meioPagamento">Meio de Pagamento</label>
+                  <Select
+                    inputId="meioPagamento"
+                    styles={estilosSelect}
+                    options={opcoesMeio}
+                    value={meioSelecionado ? paraOpcao(meioSelecionado) : null}
+                    onChange={(opcao) => setMeioPagamentoId(opcao ? opcao.value : "")}
+                    placeholder="Selecione ou digite..."
+                    noOptionsMessage={() => "Nenhum meio de pagamento encontrado"}
+                    isSearchable
+                  />
                 </div>
               </div>
 
@@ -205,19 +203,17 @@ export default function FormRecDes() {
               {/* LINHA 2: Categoria e Valor */}
               <div className="row">
                 <div className="col-md-6 mb-3">
-                  <label className="form-label">Categoria</label>
-                  <select
-                    className="form-select"
-                    value={categoriaId}
-                    onChange={(e) => setCategoriaId(e.target.value)}
-                  >
-                    <option value="">Selecione...</option>
-                    {categorias.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.nome}
-                      </option>
-                    ))}
-                  </select>
+                  <label className="form-label" htmlFor="categoria">Categoria</label>
+                  <Select
+                    inputId="categoria"
+                    styles={estilosSelect}
+                    options={opcoesCategoria}
+                    value={categoriaSelecionada}
+                    onChange={(opcao) => setCategoriaId(opcao ? opcao.value : "")}
+                    placeholder="Selecione ou digite..."
+                    noOptionsMessage={() => "Nenhuma categoria encontrada"}
+                    isSearchable
+                  />
                 </div>
 
                 <div className="col-md-6 mb-3">

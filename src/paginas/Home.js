@@ -32,7 +32,8 @@ export default function Home() {
 
   // Filtros
   const [filtroPago, setFiltroPago] = useState("todos");
-  const [mes, setMes] = useState("todos");
+  // Abre sempre no mês atual (dá para trocar para "Todos" no filtro)
+  const [mes, setMes] = useState(dayjs().month() + 1);
   const [ano, setAno] = useState(dayjs().year());
   const [anosDisponiveis, setAnosDisponiveis] = useState([]);
   const [filtroCategoria, setFiltroCategoria] = useState(null);
@@ -55,14 +56,16 @@ export default function Home() {
       setDados(data);
 
       if (data.length > 0) {
+        // O ano atual sempre aparece, mesmo sem lançamentos ainda (ex.: começo de janeiro)
         const anos = Array.from(
-          new Set(
-            data.map((m) => {
+          new Set([
+            dayjs().year(),
+            ...data.map((m) => {
               const dataRef =
                 m.data_lancamento || m.data_pagamento || m.due_date_vencimento || m.created_at;
               return dataRef ? dayjs(dataRef).year() : dayjs().year();
-            })
-          )
+            }),
+          ])
         ).sort((a, b) => b - a);
         setAnosDisponiveis(anos.length > 0 ? anos : [dayjs().year()]);
 
