@@ -37,8 +37,9 @@ export default function Receitas() {
   const [mes, setMes] = useState(dayjs().month() + 1);
   const [ano, setAno] = useState(dayjs().year());
   const [anosDisponiveis, setAnosDisponiveis] = useState([]);
+  // Categoria = categoria cadastrada; Descrição = nome do lançamento (ex.: "Parcela Saveiro")
   const [filtroCategoria, setFiltroCategoria] = useState(null);
-  const [categorias, setCategorias] = useState([]);
+  const [filtroDescricao, setFiltroDescricao] = useState(null);
   
   // Estado para controlar a ordenação
   const [configOrdenacao, setConfigOrdenacao] = useState({ chave: 'due_date_vencimento', direcao: 'descendente' });
@@ -60,11 +61,6 @@ export default function Receitas() {
           return dataRef ? dayjs(dataRef).year() : dayjs().year();
         })])).sort((a, b) => b - a);
         setAnosDisponiveis(anos.length > 0 ? anos : [dayjs().year()]);
-
-        const receitas = data.filter(mov => mov.type === 'Receita' && !ehVale(mov));
-        const nomesUnicos = [...new Set(receitas.map(item => item.group_name.trim()))].sort();
-        const categoriasParaSelect = nomesUnicos.map(nome => ({ value: nome, label: nome }));
-        setCategorias(categoriasParaSelect);
       }
     } catch (error) {
       console.error("Erro ao carregar movimentações:", error);
@@ -103,15 +99,38 @@ export default function Receitas() {
   };
 
   // Recargas do vale alimentação têm saldo próprio (tela Vale alimentação)
+  const receitasSemVale = useMemo(
+    () => dados.filter((d) => d.type === "Receita" && !ehVale(d)),
+    [dados]
+  );
+
+  // Opções dos filtros: só o que existe nas receitas (sem o vale)
+  const opcoesCategoria = useMemo(() => {
+    const porId = new Map();
+    receitasSemVale.forEach((d) => d.categorias && porId.set(d.categorias.id, d.categorias.nome));
+    return [...porId]
+      .map(([value, label]) => ({ value, label }))
+      .sort((a, b) => a.label.localeCompare(b.label, "pt-BR"));
+  }, [receitasSemVale]);
+
+  // Descrições da categoria escolhida (ou de todas)
+  const opcoesDescricao = useMemo(() => {
+    const nomes = new Set(
+      receitasSemVale
+        .filter((d) => !filtroCategoria || d.categoria_id === filtroCategoria.value)
+        .map((d) => d.group_name.trim())
+    );
+    return [...nomes]
+      .sort((a, b) => a.localeCompare(b, "pt-BR"))
+      .map((nome) => ({ value: nome, label: nome }));
+  }, [receitasSemVale, filtroCategoria]);
+
   const dadosFiltradosBase = useMemo(() => {
-    return dados
-      .filter((d) => d.type === "Receita" && !ehVale(d))
-      .filter((d) => {
-        if (!filtroCategoria) return true;
-        return normalizarTexto(d.group_name) === normalizarTexto(filtroCategoria.value);
-      })
+    return receitasSemVale
+      .filter((d) => !filtroCategoria || d.categoria_id === filtroCategoria.value)
+      .filter((d) => !filtroDescricao || normalizarTexto(d.group_name) === normalizarTexto(filtroDescricao.value))
       .filter(noPeriodo);
-  }, [dados, filtroCategoria, ano, mes]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [receitasSemVale, filtroCategoria, filtroDescricao, ano, mes]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const recargasDoVale = dados.filter((d) => d.type === "Receita" && ehVale(d) && noPeriodo(d));
 
@@ -202,7 +221,7 @@ export default function Receitas() {
 
       <div className="card shadow-sm mb-4">
         <div className="card-body row g-3">
-          <div className="col-md-3">
+          <div className="col-md-2">
             <label className="form-label fw-bold">Status</label>
             <select className="form-select" value={filtroRecebido} onChange={(e) => setFiltroRecebido(e.target.value)}>
               <option value="todos">Todos</option>
@@ -212,7 +231,32 @@ export default function Receitas() {
           </div>
           <div className="col-md-3">
             <label className="form-label fw-bold">Categoria</label>
-            <Select styles={estilosSelect} options={categorias} value={filtroCategoria} onChange={setFiltroCategoria} placeholder="Selecione ou digite..." isClearable isSearchable noOptionsMessage={() => "Nenhuma categoria encontrada"} />
+            <Select
+              styles={estilosSelect}
+              options={opcoesCategoria}
+              value={filtroCategoria}
+              onChange={(opcao) => {
+                setFiltroCategoria(opcao);
+                setFiltroDescricao(null); // a descrição escolhida pode não existir na nova categoria
+              }}
+              placeholder="Todas"
+              isClearable
+              isSearchable
+              noOptionsMessage={() => "Nenhuma categoria encontrada"}
+            />
+          </div>
+          <div className="col-md-3">
+            <label className="form-label fw-bold">Descrição</label>
+            <Select
+              styles={estilosSelect}
+              options={opcoesDescricao}
+              value={filtroDescricao}
+              onChange={setFiltroDescricao}
+              placeholder="Selecione ou digite..."
+              isClearable
+              isSearchable
+              noOptionsMessage={() => "Nenhuma descrição encontrada"}
+            />
           </div>
           <div className="col-md-2">
             <label className="form-label fw-bold">Mês</label>
