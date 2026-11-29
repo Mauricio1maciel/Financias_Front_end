@@ -323,7 +323,12 @@ export default function Home() {
                     <input className="form-check-input" type="checkbox" role="switch" checked={mov.paid || false} disabled={loadingUpdate} onChange={() => togglePago(mov.id, mov.paid)} />
                   </div>
                 </td>
-                <td>{mov.group_name}</td>
+                <td>
+                  {mov.group_name}
+                  {mov.necessidade === "evitavel" && (
+                    <span className="badge text-bg-warning ms-2" title="Marcado como dava pra evitar">dava pra evitar</span>
+                  )}
+                </td>
                 <td>{mov.categorias?.nome || "-"}</td>
                 <td className="fw-bold text-danger">{formatarValor(mov.valor)}</td>
                 <td className={mov.paid ? "text-success" : mov.due_date_vencimento && dayjs(mov.due_date_vencimento).tz(dayjs.tz.guess()).isBefore(dayjs().startOf("day")) ? "text-danger" : ""}>

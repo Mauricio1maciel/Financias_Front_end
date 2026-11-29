@@ -7,6 +7,7 @@ import Api from "../servico/Api";
 
 import RelatorioFluxoDeCaixa from './RelatorioFluxoDeCaixa';
 import RelatorioDespesasPorCategoria from './RelatorioDespesasPorCategoria';
+import RelatorioEvitaveis from './RelatorioEvitaveis';
 import { ehVale } from '../componentes/vale';
 
 // Configurar Dayjs
@@ -71,6 +72,15 @@ export default function RelatoriosPage() {
   const dinheiroDoPeriodo = movimentacoesFiltradasPorPeriodo.filter(mov => !ehVale(mov));
   const valeDoPeriodo = movimentacoesFiltradasPorPeriodo.filter(ehVale);
 
+  // Mês anterior, para comparar o quanto "dava pra evitar"
+  const anterior = dayjs(`${ano}-${String(mes).padStart(2, '0')}-01`).subtract(1, 'month');
+  const despesasMesAnterior = todasMovimentacoes.filter(mov => {
+    const dataReferencia = mov.data_lancamento || mov.due_date_vencimento;
+    if (!dataReferencia || mov.type !== 'Despesa' || ehVale(mov)) return false;
+    const data = dayjs(dataReferencia);
+    return data.year() === anterior.year() && data.month() === anterior.month();
+  });
+
   const renderRelatorioSelecionado = () => {
     if (loading) {
       return <div className="text-center"><div className="spinner-border" role="status"><span className="visually-hidden">Carregando...</span></div></div>;
@@ -85,6 +95,16 @@ export default function RelatoriosPage() {
       case 'despesasCategoria':
         const despesasDoPeriodo = dinheiroDoPeriodo.filter(m => m.type === 'Despesa');
         return <RelatorioDespesasPorCategoria movimentacoesDoPeriodo={despesasDoPeriodo} mes={mes} ano={ano} />;
+      case 'evitaveis':
+        return (
+          <RelatorioEvitaveis
+            despesasDoPeriodo={dinheiroDoPeriodo.filter(m => m.type === 'Despesa')}
+            despesasMesAnterior={despesasMesAnterior}
+            valeDoPeriodo={valeDoPeriodo}
+            mes={mes}
+            ano={ano}
+          />
+        );
       default:
         return <p className="text-center">Selecione um tipo de relatório e um período.</p>;
     }
@@ -105,6 +125,7 @@ export default function RelatoriosPage() {
           >
             <option value="fluxoCaixa">Fluxo de Caixa Mensal</option>
             <option value="despesasCategoria">Despesas por Categoria (Mensal)</option>
+            <option value="evitaveis">Necessário x Dava pra evitar (Mensal)</option>
           </select>
         </div>
         <div className="col-md-4">

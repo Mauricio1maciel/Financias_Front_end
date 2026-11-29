@@ -19,6 +19,8 @@ export default function FormRecDes() {
   const [group_name, setGroupName] = useState("");
   const [valor, setValor] = useState("");
   const [paid, setPaid] = useState(false);
+  // Só despesas: "necessario", "evitavel" ou null (não marcada)
+  const [necessidade, setNecessidade] = useState(null);
 
   const [categoriaId, setCategoriaId] = useState("");
   const [meioPagamentoId, setMeioPagamentoId] = useState(id ? "" : parametros.get("meio") || "");
@@ -79,6 +81,7 @@ export default function FormRecDes() {
       setGroupName(data.group_name || "");
       setValor(data.valor != null ? String(data.valor) : "");
       setPaid(!!data.paid);
+      setNecessidade(data.necessidade || null);
 
       setCategoriaId(data.categoria_id || "");
       setMeioPagamentoId(data.meio_pagamento_id || "");
@@ -119,6 +122,7 @@ export default function FormRecDes() {
       meio_pagamento_id: meioPagamentoId,
       data_lancamento: dataLancamento || dayjs().format("YYYY-MM-DD"),
       due_date_vencimento: ehVale ? null : dueDateVencimento || null,
+      necessidade: type === "Despesa" ? necessidade : null,
     };
 
     try {
@@ -265,6 +269,26 @@ export default function FormRecDes() {
               </div>
 
               {/* Checkbox de despesa paga */}
+              {type === "Despesa" && (
+                <div className="mb-3">
+                  <label className="form-label d-block">Esse gasto era necessário?</label>
+                  <div className="btn-group flex-wrap" role="group" aria-label="Esse gasto era necessário?">
+                    <input type="radio" className="btn-check" name="necessidade" id="necessidade-nenhuma"
+                      checked={!necessidade} onChange={() => setNecessidade(null)} />
+                    <label className="btn btn-outline-secondary" htmlFor="necessidade-nenhuma">Não marcar</label>
+
+                    <input type="radio" className="btn-check" name="necessidade" id="necessidade-sim"
+                      checked={necessidade === "necessario"} onChange={() => setNecessidade("necessario")} />
+                    <label className="btn btn-outline-success" htmlFor="necessidade-sim">✅ Necessário</label>
+
+                    <input type="radio" className="btn-check" name="necessidade" id="necessidade-evitavel"
+                      checked={necessidade === "evitavel"} onChange={() => setNecessidade("evitavel")} />
+                    <label className="btn btn-outline-warning" htmlFor="necessidade-evitavel">⚠️ Dava pra evitar</label>
+                  </div>
+                  <div className="form-text">No fim do mês, o relatório mostra quanto foi gasto por impulso.</div>
+                </div>
+              )}
+
               {type === "Despesa" && !ehVale && (
                 <div className="form-check mb-3">
                   <input

@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import Api from "../servico/Api";
 import cookie from "js-cookie";
+import CartaoTelegram from "../componentes/CartaoTelegram";
 
 export default function FormEditarUsuario() {
   const navigate = useNavigate();
@@ -68,7 +69,7 @@ useEffect(() => {
   }
 
   return (
-    <div className="container vh-100 d-flex justify-content-center align-items-center">
+    <div className="container min-vh-100 py-5 d-flex flex-column justify-content-center align-items-center gap-4">
       <div className="card shadow p-4 w-100" style={{ maxWidth: "500px" }}>
         <h3 className="text-center mb-4">Editar Dados do Usuário</h3>
 
@@ -131,6 +132,8 @@ useEffect(() => {
           </button>
         </div>
       </div>
+
+      <CartaoTelegram />
     </div>
   );
 }
