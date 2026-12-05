@@ -41,9 +41,11 @@ export default function ChatFinancas() {
       ]);
     } catch (err) {
       console.error(err);
+      // A API explica o motivo: limite de perguntas (429), pergunta longa (400), IA fora (502)
+      const motivo = err.response?.data?.error || err.response?.data?.erro;
       setMensagens((prev) => [
         ...prev,
-        { tipo: "ia", texto: "Erro ao se comunicar com o backend." },
+        { tipo: "ia", texto: motivo || "Erro ao se comunicar com o backend." },
       ]);
     } finally {
       setLoading(false);
@@ -113,6 +115,7 @@ export default function ChatFinancas() {
               onChange={(e) => setPergunta(e.target.value)}
               className="form-control"
               placeholder="Digite sua pergunta sobre finanças"
+              maxLength={500} // mesmo limite da API
             />
             <button type="submit" className="btn btn-primary" disabled={loading}>
               {loading ? "Enviando..." : "Enviar"}

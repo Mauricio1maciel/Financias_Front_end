@@ -37,13 +37,16 @@ export default function RelatoriosPage() {
         setTodasMovimentacoes(data);
 
         if (data.length > 0) {
+          // Mesmo critério do filtro (data_lancamento) e sempre com o ano atual,
+          // senão o ano filtrado podia não estar entre as opções do select
           const anos = Array.from(
-            new Set(
-              data.map(m => {
-                const dataRef = m.data_pagamento || m.due_date_vencimento || m.created_at;
+            new Set([
+              dayjs().year(),
+              ...data.map(m => {
+                const dataRef = m.data_lancamento || m.due_date_vencimento;
                 return dataRef ? dayjs(dataRef).year() : dayjs().year();
-              })
-            )
+              }),
+            ])
           ).sort((a, b) => b - a);
           
           // Ajuste: A linha abaixo estava comentada. Sem ela, o select de Anos não atualiza.
