@@ -7,12 +7,22 @@ const Api = axios.create({
   baseURL: process.env.REACT_APP_API_URL || "http://localhost:5000"
 });
 
+// Cookie do login: 7 dias desde o último uso, igual à sessão no servidor (que
+// também limita a 30 dias desde o login). "secure" = só vai por HTTPS;
+// "sameSite: strict" = não é enviado por outros sites.
+export const OPCOES_COOKIE = {
+  expires: 7,
+  sameSite: "strict",
+  secure: window.location.protocol === "https:",
+};
+
 // Lê o token a cada requisição: assim ele vale logo após o login
 // e deixa de ser enviado assim que o cookie é removido no "Sair".
 Api.interceptors.request.use((config) => {
   const token = cookie.get("token");
   if (token) {
     config.headers.token = token;
+    cookie.set("token", token, OPCOES_COOKIE); // renova os 7 dias a cada uso
   }
   return config;
 });

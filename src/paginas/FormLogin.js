@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { useState } from "react"
 import cookie from "js-cookie";
-import Api from "../servico/Api";
+import Api, { OPCOES_COOKIE } from "../servico/Api";
 
 
 export default function FormLogin(){
@@ -23,7 +23,7 @@ export default function FormLogin(){
         const resposta = await Api.api.put('/usuarios/login',body);
         if(resposta.status === 200){
            const token = resposta.data;
-           cookie.set('token', token);
+           cookie.set('token', token, OPCOES_COOKIE);
            navegacao('/');
         }
         }
