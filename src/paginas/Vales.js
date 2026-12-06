@@ -86,16 +86,6 @@ export default function Vales() {
     }
   };
 
-  if (carregando) {
-    return (
-      <div className="text-center mt-5">
-        <div className="spinner-border" role="status">
-          <span className="visually-hidden">Carregando...</span>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="container mt-4">
       <h2 className="fw-bold mb-1">Vale alimentação</h2>
@@ -106,7 +96,7 @@ export default function Vales() {
 
       {erro && <div className="alert alert-danger">{erro}</div>}
 
-      {saldos.length === 0 && !erro && (
+      {!carregando && saldos.length === 0 && !erro && (
         <div className="alert alert-info">
           Nenhum meio de pagamento está marcado como vale. Marque o seu vale na lista no fim da página.
         </div>
@@ -114,6 +104,17 @@ export default function Vales() {
 
       {/* Saldo de cada vale */}
       <div className="row g-3 mb-4">
+        {carregando && (
+          <div className="col-md-6 col-lg-4">
+            <div className="card shadow-sm h-100" aria-hidden="true">
+              <div className="card-body placeholder-glow">
+                <span className="placeholder col-5 mb-2 d-block"></span>
+                <span className="placeholder placeholder-lg col-7 mb-2 d-block"></span>
+                <span className="placeholder col-10 d-block"></span>
+              </div>
+            </div>
+          </div>
+        )}
         {saldos.map((vale) => (
           <div className="col-md-6 col-lg-4" key={vale.id}>
             <div className="card shadow-sm h-100">
@@ -142,7 +143,7 @@ export default function Vales() {
         ))}
       </div>
 
-      {saldos.length > 0 && (
+      {(carregando || saldos.length > 0) && (
         <>
           {/* Filtro e resumo do período */}
           <div className="card shadow-sm mb-3">
@@ -195,7 +196,7 @@ export default function Vales() {
                 {doPeriodo.length === 0 && (
                   <tr>
                     <td colSpan={variosVales ? 7 : 6} className="text-center">
-                      Nenhum lançamento no vale neste período.
+                      {carregando ? "Carregando..." : "Nenhum lançamento no vale neste período."}
                     </td>
                   </tr>
                 )}
@@ -236,7 +237,9 @@ export default function Vales() {
           <p className="small text-body-secondary">
             Os lançamentos nos meios marcados saem dos totais de receitas e despesas e passam a contar no saldo do vale.
           </p>
-          {meios.length === 0 && <p className="mb-0">Nenhum meio de pagamento cadastrado.</p>}
+          {meios.length === 0 && (
+            <p className="mb-0">{carregando ? "Carregando..." : "Nenhum meio de pagamento cadastrado."}</p>
+          )}
           {meios.map((meio) => (
             <div className="form-check form-switch mb-2" key={meio.id}>
               <input
